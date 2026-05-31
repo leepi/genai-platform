@@ -1,0 +1,16 @@
+{
+  "corpus": [
+    {"doc_id": "vsearch", "text": "Vector search retrieves documents by embedding similarity. Approximate nearest neighbor indexes like HNSW trade a small amount of recall for large speedups. Recall depends heavily on the embedding model and chunk size."},
+    {"doc_id": "hybrid", "text": "Hybrid retrieval combines lexical BM25 with dense vectors. Lexical matching is strong on rare tokens, exact identifiers and acronyms, while dense retrieval captures paraphrase and semantic similarity. Reciprocal Rank Fusion merges the two ranked lists without needing comparable score scales."},
+    {"doc_id": "chunking", "text": "Chunk size is a key RAG tuning knob. Chunks that are too large dilute relevance and waste context budget, while chunks that are too small fragment meaning. Sentence-aware splitting with small overlap preserves local context."},
+    {"doc_id": "rerank", "text": "A reranker reorders the top candidates from first-stage retrieval. Cross-encoder rerankers score the query and document together and substantially improve precision at the top, at higher latency and cost than bi-encoder retrieval."},
+    {"doc_id": "eval", "text": "Retrieval quality is measured separately from generation. Context recall checks whether the needed evidence was retrieved, while context precision checks how much of the retrieved context was relevant. Generation faithfulness checks whether the answer is grounded in the retrieved context."}
+  ],
+  "questions": [
+    {"q": "How do you combine BM25 and vector search?", "relevant_docs": ["hybrid"], "answer_contains": ["reciprocal rank fusion", "bm25"]},
+    {"q": "Why does chunk size matter in RAG?", "relevant_docs": ["chunking"], "answer_contains": ["context", "overlap"]},
+    {"q": "What does a cross-encoder reranker do?", "relevant_docs": ["rerank"], "answer_contains": ["precision", "rerank"]},
+    {"q": "How is retrieval quality measured?", "relevant_docs": ["eval"], "answer_contains": ["recall", "precision"]},
+    {"q": "What is the tradeoff in approximate nearest neighbor search?", "relevant_docs": ["vsearch"], "answer_contains": ["recall", "speed"]}
+  ]
+}

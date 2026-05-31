@@ -1,0 +1,65 @@
+# Local production-shaped stack: Postgres (pgvector) + Redis + the app.
+# OpenSearch is included under the optional "search" profile (heavier; needs
+# extra RAM) to acknowledge the lexical-at-scale target without forcing it.
+#
+#   docker compose up --build -d           # app + postgres + redis
+#   docker compose --profile search up -d  # also start OpenSearch
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: genai
+      POSTGRES_USER: genai
+      POSTGRES_PASSWORD: genai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U genai"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      GENAI_STORE: pgvector
+      GENAI_CACHE: redis
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: genai
+      POSTGRES_USER: genai
+      POSTGRES_PASSWORD: genai
+      REDIS_URL: redis://redis:6379/0
+      # GENAI_PROVIDER and API keys can be added here for real models.
+    ports:
+      - "8000:8000"
+
+  opensearch:
+    image: opensearchproject/opensearch:2.19.0
+    profiles: ["search"]
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+
+volumes:
+  pgdata:
